@@ -1,7 +1,7 @@
 locals {
   # Generado por: ./mvnw -pl notifications-lambda -am package
   jar_path = "${path.module}/../../notifications-lambda/target/notifications-lambda.jar"
-  handler  = "mx.edu.orderflow.notifications.NotificationHandler::handleRequest"
+  handler  = "mx.edu.orderflow.notifications.NotificationHandler"
 }
 
 # --- Rol de ejecución de la Lambda ---

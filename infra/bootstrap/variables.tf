@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "Región de AWS donde viven el bucket del estado y la Lambda."
   type        = string
-  default     = "us-east-1"
+  default     = "us-east-2"
 }
 
 variable "state_bucket_name" {
@@ -12,5 +12,5 @@ variable "state_bucket_name" {
 variable "pipeline_role_name" {
   description = "Rol de GitHub Actions creado en la consola al configurar OIDC."
   type        = string
-  default     = "orderflow-gh-actions"
+  default     = "github-actions-orderflow"
 }

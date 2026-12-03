@@ -10,7 +10,7 @@ COPY .mvn .mvn
 COPY pom.xml ./
 COPY orders-api/pom.xml orders-api/
 COPY notifications-lambda/pom.xml notifications-lambda/
-RUN chmod +x mvnw
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
 
 COPY orders-api/src orders-api/src
 

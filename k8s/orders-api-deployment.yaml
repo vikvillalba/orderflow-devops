@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    io.kompose.service: orders-api
+  name: orders-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      io.kompose.service: orders-api
+  template:
+    metadata:
+      labels:
+        io.kompose.service: orders-api
+    spec:
+      containers:
+        - env:
+            - name: APP_VERSION
+              value: k8s-local
+          image: orderflow-api:local
+          imagePullPolicy: IfNotPresent
+          name: orders-api
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 6
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            timeoutSeconds: 2
+      restartPolicy: Always

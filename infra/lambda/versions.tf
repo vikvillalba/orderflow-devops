@@ -13,7 +13,7 @@ terraform {
   #   terraform init -backend-config="bucket=<state_bucket>"
   backend "s3" {
     key          = "lambda/terraform.tfstate"
-    region       = "us-east-1"
+    region       = "us-east-2"
     encrypt      = true
     use_lockfile = true
   }

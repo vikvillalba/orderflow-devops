@@ -1,0 +1,19 @@
+services:
+  orders-api:
+    image: orderflow-api:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      APP_VERSION: k8s-local
+    labels:
+      kompose.service.type: nodeport
+      kompose.image-pull-policy: IfNotPresent
+      kompose.service.healthcheck.readiness.http_get_path: /actuator/health
+      kompose.service.healthcheck.readiness.http_get_port: "8080"
+      kompose.service.healthcheck.readiness.start_period: 20s
+      kompose.service.healthcheck.readiness.interval: 5s
+      kompose.service.healthcheck.readiness.timeout: 2s
+      kompose.service.healthcheck.readiness.retries: "6"

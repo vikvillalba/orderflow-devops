@@ -1,0 +1,82 @@
+name: Observability traffic
+
+# Genera invocaciones de notifications-lambda para probar la alarma de errores
+# y tener datos para las consultas de Logs Insights.
+# Se ejecuta a mano: Actions -> Observability traffic -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      ok_count:
+        description: 'Invocaciones correctas'
+        type: number
+        default: 20
+      error_count:
+        description: 'Invocaciones con error (orderId vacío -> IllegalArgumentException)'
+        type: number
+        default: 5
+
+permissions:
+  contents: read
+
+jobs:
+  invoke:
+    name: Invocar notifications-lambda
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      FUNCTION_NAME: notifications-lambda
+      OK_COUNT: ${{ inputs.ok_count }}
+      ERROR_COUNT: ${{ inputs.error_count }}
+
+    steps:
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::978446946336:role/github-actions-orderflow
+          aws-region: us-east-2
+          role-session-name: GitHubActions-traffic-${{ github.run_id }}
+
+      - name: Invocaciones correctas
+        run: |
+          ok=0
+          for i in $(seq 1 "$OK_COUNT"); do
+            payload="{\"orderId\":\"order-$i\",\"customerId\":\"c-42\"}"
+            fn_error=$(aws lambda invoke \
+              --function-name "$FUNCTION_NAME" \
+              --cli-binary-format raw-in-base64-out \
+              --payload "$payload" \
+              --query 'FunctionError' --output text out.json)
+            if [ "$fn_error" = "None" ]; then ok=$((ok + 1)); fi
+            sleep 1
+          done
+          echo "OK_RESULT=$ok" >> "$GITHUB_ENV"
+
+      - name: Invocaciones con error
+        run: |
+          failed=0
+          for i in $(seq 1 "$ERROR_COUNT"); do
+            fn_error=$(aws lambda invoke \
+              --function-name "$FUNCTION_NAME" \
+              --cli-binary-format raw-in-base64-out \
+              --payload '{"orderId":"","customerId":"c-42"}' \
+              --query 'FunctionError' --output text out.json)
+            if [ "$fn_error" != "None" ]; then failed=$((failed + 1)); fi
+            sleep 1
+          done
+          echo "ERROR_RESULT=$failed" >> "$GITHUB_ENV"
+
+      - name: Resumen
+        run: |
+          {
+            echo "### Tráfico generado en \`$FUNCTION_NAME\` (us-east-2)"
+            echo ""
+            echo "| Tipo | Pedidas | Resultado |"
+            echo "|---|---|---|"
+            echo "| Correctas | $OK_COUNT | $OK_RESULT sin error |"
+            echo "| Con error | $ERROR_COUNT | $ERROR_RESULT con FunctionError |"
+            echo ""
+            echo "Si hubo errores, la alarma \`notifications-lambda-errors\` pasa a ALARM en 1–2 minutos y manda correo."
+            echo "Logs: CloudWatch -> Logs Insights (Ohio) -> \`/aws/lambda/$FUNCTION_NAME\`."
+          } >> "$GITHUB_STEP_SUMMARY"

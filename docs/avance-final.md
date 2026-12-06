@@ -54,10 +54,11 @@ Ninguna persona hizo merge de su propio PR, salvo Pedro en los fixes #16 y #17.
 | 3  | orders-api en Minikube         | `09-kubectl-get.png`          | `kubectl get deployments,pods,services` con `orders-api 2/2` y dos pods `READY 1/1`                                         |
 | 3  | orders-api en Minikube         | `10-readiness.png`            | `kubectl describe pod` con `Readiness: http-get http://:8080/actuator/health`                                              |
 | 3  | orders-api en Minikube         | `11-health.png`               | `port-forward` y respuesta `UP` de `/actuator/health`                                                                       |
-| 4  | Alarma de errores por correo   | `12-sns-confirmada.png`       | Tópico `notifications-lambda-errors` con la suscripción email en **Confirmed**                                              |
-| 4  | Alarma de errores por correo   | `13-traffic-workflow.png`     | Resumen del run *Observability traffic* ([run](https://github.com/vikvillalba/orderflow-devops/actions/runs/47695920355))   |
-| 4  | Alarma de errores por correo   | `14-alarma-en-alarm.png`      | Alarma `notifications-lambda-errors` en **In alarm** con la gráfica del pico de errores                                     |
-| 4  | Alarma de errores por correo   | `15-correo-alarma.png`        | Correo `ALARM: "notifications-lambda-errors" in US East (Ohio)`                                                             |
+| 4  | Alarma de errores por correo   | <img src="capturas/avance-final/alarma2.PNG" width="220"> | Correo *AWS Notification – Subscription Confirmation* que llegó tras el `apply` de #20, para el tópico `notifications-lambda-errors` |
+| 4  | Alarma de errores por correo   | <img src="capturas/avance-final/suscripcion_mail.PNG" width="220"> | Página *Subscription confirmed!* de SNS: la suscripción por correo quedó activa |
+| 4  | Alarma de errores por correo   | `13-traffic-workflow.png` _(pendiente)_ | Resumen del run *Observability traffic* ([run](https://github.com/vikvillalba/orderflow-devops/actions/runs/47695920355)) |
+| 4  | Alarma de errores por correo   | <img src="capturas/avance-final/alarma1.PNG" width="220"> | Correo `ALARM: "notifications-lambda-errors" in US East (Ohio)`: 5 errores a las 20:11 UTC superaron el umbral (0) |
+| 4  | Alarma de errores por correo   | `14-alarma-en-alarm.png` _(opcional)_ | CloudWatch → Alarms → `notifications-lambda-errors` con la gráfica del pico de errores |
 | 4b | Logs Insights                  | `16-logs-insights-q1.png`     | Consulta 1 (errores por intervalo) con su resultado y rango de tiempo                                                       |
 | 4b | Logs Insights                  | `17-logs-insights-q2.png`     | Consulta 2 (duración promedio, p95 y máxima) con su resultado                                                               |
 | 4b | Logs Insights                  | `18-logs-insights-q3.png`     | Consulta 3 (cold starts y memoria) con su resultado                                                                         |

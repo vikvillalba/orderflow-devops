@@ -32,4 +32,9 @@ variable "alarm_email" {
   description = "Correo que recibe la alarma de errores. Vacío = sin suscripción."
   type        = string
   default     = ""
+
+  validation {
+    condition     = trimspace(var.alarm_email) == "" || can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", trimspace(var.alarm_email)))
+    error_message = "alarm_email debe ser un correo válido (ej. nombre@dominio.com) o vacío."
+  }
 }

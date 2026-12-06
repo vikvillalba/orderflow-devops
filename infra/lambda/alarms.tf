@@ -3,11 +3,17 @@ resource "aws_sns_topic" "lambda_errors" {
   name = "${var.function_name}-errors"
 }
 
+# trimspace: la variable de GitHub puede traer saltos de línea al final (\r\n)
+# y SNS rechaza el correo con "Invalid parameter: Email address".
+locals {
+  alarm_email = trimspace(var.alarm_email)
+}
+
 resource "aws_sns_topic_subscription" "email" {
-  count     = var.alarm_email == "" ? 0 : 1
+  count     = local.alarm_email == "" ? 0 : 1
   topic_arn = aws_sns_topic.lambda_errors.arn
   protocol  = "email"
-  endpoint  = var.alarm_email
+  endpoint  = local.alarm_email
 }
 
 resource "aws_cloudwatch_metric_alarm" "lambda_errors" {

@@ -18,6 +18,7 @@ jobs:
       id-token: write
     env:
       TF_IN_AUTOMATION: true
+      TF_VAR_alarm_email: ${{ vars.ALARM_EMAIL }}
 
     steps:
       - name: Checkout repository

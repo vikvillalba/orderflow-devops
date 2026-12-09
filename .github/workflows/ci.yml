@@ -8,6 +8,35 @@ on:
   workflow_dispatch:
 
 jobs:
+  frontend:
+    name: Frontend (tipos, pruebas y build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Descargar el codigo del repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node 22 y cache de npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisar tipos
+        run: npm run typecheck
+
+      - name: Ejecutar pruebas
+        run: npm test
+
+      - name: Build de produccion
+        run: npm run build
+
   build:
     name: Build y pruebas (Maven)
     runs-on: ubuntu-latest

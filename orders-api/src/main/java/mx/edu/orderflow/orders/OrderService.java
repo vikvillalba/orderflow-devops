@@ -29,6 +29,11 @@ public class OrderService {
         return Optional.ofNullable(orders.get(id));
     }
 
+    public synchronized Optional<Order> confirm(long id) {
+        return Optional.ofNullable(orders.computeIfPresent(id,
+                (key, o) -> new Order(o.id(), o.customerId(), o.total(), OrderStatus.CONFIRMED)));
+    }
+
 
     public synchronized  boolean isValidStatus(String status) {
         return "ACTIVE".equals(status);

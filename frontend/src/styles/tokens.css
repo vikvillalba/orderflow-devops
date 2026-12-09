@@ -1,0 +1,35 @@
+/* Sistema visual "Muelle de carga". Contraste AA verificado sobre --paper y --fog. */
+:root {
+  /* Color */
+  --fog: #edf0f3;
+  --paper: #ffffff;
+  --ink: #1a2029;
+  --slate: #5b6573;
+  --line: #dde2e8;
+  --line-strong: #c9d0d9;
+  --cobalt: #2547d0;
+  --cobalt-hover: #1c3aae;
+  --cobalt-tint: #e3e9fb;
+  --dispatch: #157a55;
+  --dispatch-ink: #0f5e41;
+  --dispatch-tint: #ddf2e8;
+  --amber: #a86a00;
+  --amber-ink: #7a4d00;
+  --amber-tint: #fff3dc;
+  --fault: #b4321f;
+  --fault-ink: #8e2414;
+  --fault-tint: #fbe3df;
+
+  /* Tipografía */
+  --font-display: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-body: 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'Martian Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Forma y ritmo */
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 2px rgb(26 32 41 / 0.06), 0 4px 16px rgb(26 32 41 / 0.04);
+  --focus: 0 0 0 3px rgb(37 71 208 / 0.35);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

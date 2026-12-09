@@ -9,6 +9,20 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class OrderServiceTest {
     @Test
+    void confirmMarksOrderAsConfirmed() {
+        var s = new OrderService();
+        var o = s.create("student-1", new BigDecimal("150.00"));
+        var confirmed = s.confirm(o.id()).orElseThrow();
+        assertEquals(OrderStatus.CONFIRMED, confirmed.status());
+        assertEquals(OrderStatus.CONFIRMED, s.find(o.id()).orElseThrow().status());
+    }
+
+    @Test
+    void confirmReturnsEmptyWhenOrderMissing() {
+        assertTrue(new OrderService().confirm(42L).isEmpty());
+    }
+
+    @Test
     void createsValidOrder() {
         var s = new OrderService();
         var o = s.create("student-1", new BigDecimal("150.00"));

@@ -69,6 +69,20 @@ Prueba:
     Invoke-RestMethod -Uri "http://localhost:8080/api/orders" -Method Post -ContentType "application/json" -Body '{"customerId":"team-demo","total":150.00}'
     curl http://localhost:8080/api/orders
 
+## Frontend
+
+La consola web vive en `frontend/`: registra pedidos y envía su confirmación con `notifications-lambda`
+a través de `POST /api/orders/{id}/notify`. Instrucciones en [frontend/README.md](frontend/README.md).
+
+    aws login --region us-east-2                # credenciales de AWS (la sesión dura hasta 12 h)
+    ./mvnw -pl orders-api spring-boot:run       # Java 21; toma la sesión de aws login sola
+    cd frontend && npm install && npm run dev   # http://localhost:5173
+
+Para que «Enviar confirmación» llegue a la Lambda, el usuario de AWS necesita `lambda:InvokeFunction` sobre
+`notifications-lambda` (us-east-2) y, para usar `aws login`, la política administrada
+`SignInLocalDevelopmentAccess`. Sin credenciales, la consola registra y lista pedidos, pero la confirmación
+muestra el error y cómo resolverlo.
+
 ## Evidencia acumulativa
 
 No sobrescriban evidencias anteriores. Cada Sprint conserva su propio archivo:

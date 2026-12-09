@@ -13,11 +13,14 @@ class OrderControllerTest {
 
     private OrderService service;
     private OrderController controller;
+    private NotificationGateway gateway;
 
     @BeforeEach
     void setUp() {
         service = new OrderService();
-        controller = new OrderController(service);
+        gateway = (orderId, customerId) ->
+                new NotificationResult(orderId, customerId, "Order " + orderId + " confirmed");
+        controller = new OrderController(service, (orderId, customerId) -> gateway.send(orderId, customerId));
     }
 
     // ==========================
@@ -219,5 +222,56 @@ class OrderControllerTest {
                 new BigDecimal("99.99"),
                 total
         );
+    }
+    // ==========================
+    // Tests for sendConfirmation(id)
+    // ==========================
+
+    @Test
+    void sendConfirmationConfirmsOrderWhenLambdaSucceeds() {
+        var order = service.create("c-42", new BigDecimal("150"));
+
+        var response = controller.sendConfirmation(order.id());
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        var body = (ConfirmationResponse) response.getBody();
+        assertNotNull(body);
+        assertEquals(OrderStatus.CONFIRMED, body.order().status());
+        assertEquals("Order " + order.id() + " confirmed", body.notification().message());
+        assertEquals(OrderStatus.CONFIRMED, service.find(order.id()).orElseThrow().status());
+    }
+
+    @Test
+    void sendConfirmationReturns404WhenOrderMissing() {
+        var response = controller.sendConfirmation(9999L);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals("No existe el pedido 9999", ((ApiError) response.getBody()).message());
+    }
+
+    @Test
+    void sendConfirmationReturns502AndKeepsStatusWhenLambdaRejects() {
+        var order = service.create("c-42", new BigDecimal("150"));
+        gateway = (orderId, customerId) -> {
+            throw new NotificationException(NotificationException.Kind.REJECTED, "orderId required", null);
+        };
+
+        var response = controller.sendConfirmation(order.id());
+
+        assertEquals(HttpStatus.BAD_GATEWAY, response.getStatusCode());
+        assertEquals("orderId required", ((ApiError) response.getBody()).message());
+        assertEquals(OrderStatus.CREATED, service.find(order.id()).orElseThrow().status());
+    }
+
+    @Test
+    void sendConfirmationReturns503WhenLambdaUnavailable() {
+        var order = service.create("c-42", new BigDecimal("150"));
+        gateway = (orderId, customerId) -> {
+            throw new NotificationException(NotificationException.Kind.UNAVAILABLE, "sin credenciales", null);
+        };
+
+        var response = controller.sendConfirmation(order.id());
+
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, response.getStatusCode());
     }
 }

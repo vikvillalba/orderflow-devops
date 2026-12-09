@@ -2,6 +2,10 @@ package mx.edu.orderflow.notifications;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import com.amazonaws.services.lambda.runtime.Context;
+import com.amazonaws.services.lambda.runtime.LambdaLogger;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -12,9 +16,17 @@ class NotificationHandlerTest {
 
     @Test
     void returnsConfirmationForValidOrder() {
-        var event = Map.<String, Object>of("orderId", "1001", "customerId", "c-42");
+        var event = Map.<String, Object>of(
+                "orderId", "1001",
+                "customerId", "c-42"
+        );
 
-        var response = handler.handleRequest(event, null);
+        Context context = mock(Context.class);
+        LambdaLogger logger = mock(LambdaLogger.class);
+
+        when(context.getLogger()).thenReturn(logger);
+
+        var response = handler.handleRequest(event, context);
 
         assertEquals("1001", response.orderId());
         assertEquals("c-42", response.customerId());
